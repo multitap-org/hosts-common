@@ -9,18 +9,28 @@
 
 #include "host_log.h"
 
-bool dynamic_library_os_open(DynamicLibrary* library, const char* path)
+// A UTF-16 copy of the UTF-8 `path` (delete[] it), or nullptr if it isn't valid UTF-8.
+// Paths are UTF-8 everywhere in our code; Windows wants UTF-16 for non-ASCII paths.
+static wchar_t* utf8_to_wide(const char* path)
 {
-    // Paths are UTF-8 everywhere in our code; Windows wants UTF-16 for non-ASCII paths.
     int wide_length = MultiByteToWideChar(CP_UTF8, 0, path, -1, nullptr, 0);
     if (wide_length <= 0)
+    {
+        return nullptr;
+    }
+    wchar_t* wide_path = new wchar_t[static_cast<size_t>(wide_length)];
+    MultiByteToWideChar(CP_UTF8, 0, path, -1, wide_path, wide_length);
+    return wide_path;
+}
+
+bool dynamic_library_os_open(DynamicLibrary* library, const char* path)
+{
+    wchar_t* wide_path = utf8_to_wide(path);
+    if (wide_path == nullptr)
     {
         host_log(LogLevel::error, "Invalid UTF-8 in library path: %s", path);
         return false;
     }
-
-    wchar_t* wide_path = new wchar_t[static_cast<size_t>(wide_length)];
-    MultiByteToWideChar(CP_UTF8, 0, path, -1, wide_path, wide_length);
 
     HMODULE module = LoadLibraryW(wide_path);
     delete[] wide_path;
@@ -49,13 +59,11 @@ void dynamic_library_os_close(DynamicLibrary* library)
 
 bool dynamic_library_os_is_loaded(const char* path)
 {
-    int wide_length = MultiByteToWideChar(CP_UTF8, 0, path, -1, nullptr, 0);
-    if (wide_length <= 0)
+    wchar_t* wide_path = utf8_to_wide(path);
+    if (wide_path == nullptr)
     {
         return false;
     }
-    wchar_t* wide_path = new wchar_t[static_cast<size_t>(wide_length)];
-    MultiByteToWideChar(CP_UTF8, 0, path, -1, wide_path, wide_length);
     // GetModuleHandleW doesn't load anything or change the reference count.
     HMODULE module = GetModuleHandleW(wide_path);
     delete[] wide_path;
