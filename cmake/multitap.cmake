@@ -1,6 +1,6 @@
 # multitap's CMake helpers, shared by every library and frontend of the
 # project (hosts-common, host-libretro, frontends-common, frontend-libretro,
-# piccolo, piccoletto, piccolino). hosts-common's CMakeLists.txt includes
+# piccolo, piccoletto, piccolino, libretro-test-frontend). hosts-common's CMakeLists.txt includes
 # this file, so a frontend gets them once it adds hosts-common, its first
 # library. They read the frontend's options:
 #   MULTITAP_WARNINGS_AS_ERRORS  warnings in our code are errors
