@@ -1,7 +1,8 @@
 #pragma once
 
 // Loading shared libraries (.so / .dll / .dylib) and looking up functions.
-// Thin wrapper over dlopen/dlsym (POSIX) and LoadLibraryW/GetProcAddress (Windows).
+// Thin wrapper over dlopen/dlsym (POSIX) and LoadLibraryW/GetProcAddress
+// (Windows): dynamic_library_posix.cpp, dynamic_library_windows.cpp.
 //
 // Linked libraries: a program can also carry a "library" linked into itself
 // (the browser build links its core statically: no dlopen there). It
@@ -58,9 +59,8 @@ GenericFunction dynamic_library_symbol(const DynamicLibrary* library, const char
 // Safe on a library that was never opened.
 void dynamic_library_close(DynamicLibrary* library);
 
-// True if the library at `path` (UTF-8) is already loaded in this process
-// (a linked library: opened and not closed yet),
+// True if the library at `path` (UTF-8) is already loaded in this process,
 // however the path is spelled (symlink, "dir//lib.so"...): the OS identifies
-// it by the file, not the string. Never loads it and leaves its reference
-// count as it was.
+// it by the file, not the string. For a linked library: opened and not closed
+// yet. Never loads it and leaves its reference count as it was.
 bool dynamic_library_is_loaded(const char* path);

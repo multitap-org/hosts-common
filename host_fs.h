@@ -69,11 +69,13 @@ struct HostFsEntry
 };
 
 // What's in the folder `path`, in no particular order ("." and ".." left
-// out; entries whose type can't be read are skipped). False (logged) if it
+// out; entries whose type can't be read are skipped; POSIX: only folders and
+// regular files are listed, Windows lists every entry). False (logged) if it
 // can't be read.
 bool host_fs_list_directory(const char* path, std::vector<HostFsEntry>* entries);
 
-// The same with only the names and types (size and mtime 0): what a file
+// The same with only the names and types (size and mtime are 0 unless the
+// system hands them over for free: on Windows they are filled): what a file
 // browser needs, and the cheapest listing (no stat per file where the
 // listing already says the type; on a network share that's the difference).
 bool host_fs_list_entries(const char* path, std::vector<HostFsEntry>* entries);

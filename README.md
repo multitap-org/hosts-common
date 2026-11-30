@@ -1,13 +1,12 @@
 # hosts-common
 
-Code shared by multitap's core hosts (host-libretro, later others): dynamic
-library loading, logging, file helpers, the settings file format
-(`settings_file`). Frontends and multitap-net use the same logging, files and
-settings files. No SDL, no GUI. Also the project's
-CMake helpers (`cmake/multitap.cmake`).
+Files (`host_fs`), logging (`host_log`), the settings file format
+(`settings_file`), shared-library loading (`dynamic_library`), and the
+project's CMake helpers (`cmake/multitap.cmake`). Used by every library and
+frontend. No SDL, no GUI.
 
-A library: it doesn't build on its own. A frontend (piccolo,
-libretro-test-frontend, ...) adds it as a submodule and `add_subdirectory`s it
-before the other libraries.
+A library: it doesn't build on its own. A frontend (piccolo, piccoletto,
+piccolino) adds it as a submodule and `add_subdirectory`s it before the other
+libraries.
 
 MIT License (see LICENSE).

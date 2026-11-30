@@ -1,9 +1,7 @@
-# hosts-common: code shared by every core host (host-libretro, later others):
-# dynamic library loading, logging, files, the settings file format, later the
-# IPC transport. Also used by frontends and multitap-net for logging, files
-# and settings files. Must not depend on SDL or any frontend code. Also the project's CMake helpers
-# (cmake/multitap.cmake), included here for every library and frontend.
-# A library: it doesn't build alone; a frontend adds it (first).
+# hosts-common: files (host_fs), logging (host_log), the settings file format
+# (settings_file), shared-library loading (dynamic_library), and the project's
+# CMake helpers (cmake/multitap.cmake). Used by every library and frontend.
+# No SDL, no GUI. A library: it doesn't build alone; a frontend adds it first.
 
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/multitap.cmake")
 
