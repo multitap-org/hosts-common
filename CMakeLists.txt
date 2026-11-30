@@ -14,9 +14,9 @@ add_library(host_common STATIC
 
 # The OS's half of host_fs and dynamic_library.
 if(WIN32)
-    target_sources(host_common PRIVATE dynamic_library_windows.cpp)
+    target_sources(host_common PRIVATE host_fs_windows.cpp dynamic_library_windows.cpp)
 else()
-    target_sources(host_common PRIVATE dynamic_library_posix.cpp)
+    target_sources(host_common PRIVATE host_fs_posix.cpp dynamic_library_posix.cpp)
 endif()
 
 target_include_directories(host_common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
