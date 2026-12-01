@@ -32,7 +32,14 @@ bool dynamic_library_os_open(DynamicLibrary* library, const char* path)
         return false;
     }
 
-    HMODULE module = LoadLibraryW(wide_path);
+    // The DLLs a core brings next to itself (its own dependencies) are looked
+    // for in its folder first, then the system's. The flags need a full path:
+    // a relative one (or an old Windows without them) takes the plain call.
+    HMODULE module = LoadLibraryExW(wide_path, nullptr, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
+    if (module == nullptr)
+    {
+        module = LoadLibraryW(wide_path);
+    }
     delete[] wide_path;
 
     if (module == nullptr)
