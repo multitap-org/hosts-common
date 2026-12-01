@@ -11,7 +11,10 @@ include_guard(GLOBAL)
 
 # The script that copies a shader presets folder (copy_presets.cmake, next to
 # this file): run it with `cmake -DSOURCE=<folder> -DDESTINATION=<folder> -P`.
-set(MULTITAP_COPY_PRESETS_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/copy_presets.cmake")
+# A cache entry, so the app's own CMakeLists sees it too: this file is
+# included from hosts-common's folder, whose plain variables stay there.
+set(MULTITAP_COPY_PRESETS_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/copy_presets.cmake" CACHE INTERNAL
+    "copy_presets.cmake, for apps' install steps")
 
 # Stops with a clear message if the frontend didn't provide one of the targets
 # (or, for names starting with "VAR:", the variable) a library needs.
