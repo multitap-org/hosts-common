@@ -1,6 +1,6 @@
 # hosts-common: files (host_fs), logging (host_log), the settings file format
 # (settings_file), the machine's name (host_name), shared-library loading (dynamic_library), and the project's
-# CMake helpers (cmake/multitap.cmake). Used by every library and frontend.
+# CMake helpers (cmake/multitap.cmake, cmake/copy_presets.cmake). Used by every library and frontend.
 # No SDL, no GUI. A library: it doesn't build alone; a frontend adds it first.
 
 include("${CMAKE_CURRENT_LIST_DIR}/cmake/multitap.cmake")
@@ -39,4 +39,9 @@ if(MULTITAP_BUILD_TESTS)
     add_test(NAME host_name COMMAND host_name_test)
     set_tests_properties(host_name PROPERTIES
                          FAIL_REGULAR_EXPRESSION "ERROR: AddressSanitizer|ERROR: LeakSanitizer|runtime error:|FAIL ")
+
+    add_test(NAME host_cmake_helpers
+             COMMAND "${CMAKE_COMMAND}" -DSCRATCH=${CMAKE_CURRENT_BINARY_DIR}/cmake_helpers_test
+                     -DCMAKE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/cmake
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake_helpers_test.cmake")
 endif()
