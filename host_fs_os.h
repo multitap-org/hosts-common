@@ -18,6 +18,13 @@ FILE* host_fs_os_open(const std::filesystem::path* path, const char* mode);
 // Moves `file` to `offset` bytes from its start.
 bool host_fs_os_seek(FILE* file, uint64_t offset);
 
+// Flushes what `file` wrote (after fflush) to the disk itself: fsync, _commit.
+bool host_fs_os_sync(FILE* file);
+
+// Flushes a folder's entries (the rename into it) to the disk. Best effort:
+// Windows has no way to do it (nothing happens, true).
+bool host_fs_os_sync_folder(const std::filesystem::path* folder);
+
 // Windows also accepts '\\' as a separator.
 bool host_fs_os_is_separator(char c);
 

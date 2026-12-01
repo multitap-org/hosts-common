@@ -4,10 +4,14 @@
 
 #include "host_fs_os.h"
 
+#include <cerrno>
 #include <cstdio>
+#include <fcntl.h>
 #include <filesystem>
 #include <string>
 #include <system_error>
+
+#include <unistd.h>
 
 #include "host_log.h"
 
@@ -19,6 +23,37 @@ FILE* host_fs_os_open(const std::filesystem::path* path, const char* mode)
 bool host_fs_os_seek(FILE* file, uint64_t offset)
 {
     return fseeko(file, static_cast<off_t>(offset), SEEK_SET) == 0;
+}
+
+// Some filesystems can't flush (EINVAL / ENOTSUP: a FUSE share, a special
+// file): nothing to do there, not a failed write.
+static bool sync_descriptor(int descriptor)
+{
+#if defined(__APPLE__) && defined(F_FULLFSYNC)
+    // fsync on macOS only reaches the drive's cache.
+    if (fcntl(descriptor, F_FULLFSYNC) == 0)
+    {
+        return true;
+    }
+#endif
+    return fsync(descriptor) == 0 || errno == EINVAL || errno == ENOTSUP;
+}
+
+bool host_fs_os_sync(FILE* file)
+{
+    return sync_descriptor(fileno(file));
+}
+
+bool host_fs_os_sync_folder(const std::filesystem::path* folder)
+{
+    int descriptor = open(folder->c_str(), O_RDONLY | O_DIRECTORY);
+    if (descriptor < 0)
+    {
+        return false;
+    }
+    bool ok = sync_descriptor(descriptor);
+    close(descriptor);
+    return ok;
 }
 
 bool host_fs_os_is_separator(char c)

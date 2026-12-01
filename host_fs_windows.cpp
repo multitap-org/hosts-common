@@ -5,6 +5,7 @@
 #include "host_fs_os.h"
 
 #include <cstdio>
+#include <io.h>
 #include <filesystem>
 #include <string>
 
@@ -26,6 +27,17 @@ FILE* host_fs_os_open(const std::filesystem::path* path, const char* mode)
 bool host_fs_os_seek(FILE* file, uint64_t offset)
 {
     return _fseeki64(file, static_cast<__int64>(offset), SEEK_SET) == 0;
+}
+
+bool host_fs_os_sync(FILE* file)
+{
+    return _commit(_fileno(file)) == 0;   // FlushFileBuffers
+}
+
+bool host_fs_os_sync_folder(const std::filesystem::path* folder)
+{
+    (void)folder;   // a folder can't be flushed on Windows; NTFS journals the rename
+    return true;
 }
 
 bool host_fs_os_is_separator(char c)

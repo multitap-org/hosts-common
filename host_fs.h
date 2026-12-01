@@ -17,6 +17,22 @@ void host_fs_forward_slashes(char* path);
 // True if `path` exists (file or directory).
 bool host_fs_exists(const char* path);
 
+// What a program can tell about a file or folder it means to read.
+enum class HostFsAccess
+{
+    missing,      // nothing there (also: a part of the path is not a folder)
+    readable,     // there, and it can be opened for reading (a folder: listed)
+    unreadable,   // there, or can't be told (no permission on it or on a folder above it, I/O error)
+};
+
+// Like host_fs_exists, but it tells "not there" from "there and I can't read
+// it". For something the user would lose by being told it is not there: a
+// save, a state, a trust file; an unreadable one must not look like a new
+// game and be overwritten. Failures other than "missing" are logged
+// (host_log, warning). host_fs_exists keeps its meaning (true for a file that
+// exists even if it can't be read).
+HostFsAccess host_fs_access(const char* path);
+
 // True if `path` is a directory (or a symlink to one).
 bool host_fs_is_directory(const char* path);
 
@@ -29,8 +45,10 @@ bool host_fs_make_directories(const char* path);
 bool host_fs_read_file(const char* path, uint8_t** data, size_t* size);
 
 // Writes `size` bytes so that `path` is never left half-written: the data
-// goes to "<path>.tmp" first, which then replaces `path`. Creates missing
-// parent directories.
+// goes to "<path>.tmp" first, which is flushed to the disk (fsync, F_FULLFSYNC
+// on macOS, _commit on Windows) and then replaces `path`; the folder is
+// flushed after that. A power cut or a kill leaves the old file or the whole
+// new one, not an empty file. Creates missing parent directories.
 bool host_fs_write_file(const char* path, const void* data, size_t size);
 
 // The same, readable and writable only by the user (0600 on POSIX): for

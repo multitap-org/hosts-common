@@ -45,6 +45,45 @@ bool host_fs_exists(const char* path)
     return std::filesystem::exists(host_fs_utf8_path(path), error);
 }
 
+HostFsAccess host_fs_access(const char* path)
+{
+    std::filesystem::path file_path = host_fs_utf8_path(path);
+    std::error_code error;
+    std::filesystem::file_status status = std::filesystem::status(file_path, error);
+    if (error)
+    {
+        // ENOENT / ENOTDIR (Windows: the same two as path-not-found): nothing there.
+        if (error == std::errc::no_such_file_or_directory || error == std::errc::not_a_directory)
+        {
+            return HostFsAccess::missing;
+        }
+        host_log(LogLevel::warning, "Could not look at %s: %s", path, error.message().c_str());
+        return HostFsAccess::unreadable;
+    }
+    if (status.type() == std::filesystem::file_type::not_found)
+    {
+        return HostFsAccess::missing;
+    }
+    if (status.type() == std::filesystem::file_type::directory)
+    {
+        std::filesystem::directory_iterator iterator(file_path, error);
+        if (error)
+        {
+            host_log(LogLevel::warning, "Could not read the folder %s: %s", path, error.message().c_str());
+            return HostFsAccess::unreadable;
+        }
+        return HostFsAccess::readable;
+    }
+    FILE* file = host_fs_os_open(&file_path, "rb");
+    if (file == nullptr)
+    {
+        host_log(LogLevel::warning, "Could not open %s for reading", path);
+        return HostFsAccess::unreadable;
+    }
+    std::fclose(file);
+    return HostFsAccess::readable;
+}
+
 bool host_fs_is_directory(const char* path)
 {
     std::error_code error;
@@ -162,6 +201,9 @@ static bool write_file(const char* path, const void* data, size_t size, bool own
     }
     bool ok = size == 0 || std::fwrite(data, 1, size, file) == size;
     ok = std::fflush(file) == 0 && ok;
+    // On the disk itself before the rename: otherwise a power cut can leave
+    // the new name over data that never arrived (an empty file).
+    ok = ok && host_fs_os_sync(file);
     ok = std::fclose(file) == 0 && ok;
     if (!ok)
     {
@@ -178,6 +220,13 @@ static bool write_file(const char* path, const void* data, size_t size, bool own
         std::error_code ignored;
         std::filesystem::remove(temporary, ignored);
         return false;
+    }
+    // The rename itself lives in the folder: flush it too. A failure here
+    // leaves the new file in place, so it is only logged.
+    std::filesystem::path folder = directory.empty() ? std::filesystem::path(".") : directory;
+    if (!host_fs_os_sync_folder(&folder))
+    {
+        host_log(LogLevel::warning, "Could not flush the folder of %s", path);
     }
     return true;
 }
