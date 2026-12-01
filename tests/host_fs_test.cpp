@@ -49,13 +49,13 @@ extern "C" int fsync(int descriptor)
     }
     return 0;
 }
-#endif
 
 static bool ends_with(const std::string& text, const char* suffix)
 {
     size_t length = std::strlen(suffix);
     return text.size() >= length && text.compare(text.size() - length, length, suffix) == 0;
 }
+#endif
 
 int main(int argc, char** argv)
 {
@@ -96,7 +96,9 @@ int main(int argc, char** argv)
     // host_fs_write_file flushes the temporary file, then the folder.
     g_synced_count = 0;
     g_recording = true;
+#endif
     check(host_fs_write_file(file.c_str(), "new contents", 12), "overwrite");
+#ifdef HOST_FS_TEST_SYNC
     g_recording = false;
     check(g_synced_count == 2, "two flushes: the file and the folder");
     if (g_synced_count == 2)
