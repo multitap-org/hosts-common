@@ -1,5 +1,5 @@
 # hosts-common: files (host_fs), logging (host_log), the settings file format
-# (settings_file), shared-library loading (dynamic_library), and the project's
+# (settings_file), the machine's name (host_name), shared-library loading (dynamic_library), and the project's
 # CMake helpers (cmake/multitap.cmake). Used by every library and frontend.
 # No SDL, no GUI. A library: it doesn't build alone; a frontend adds it first.
 
@@ -12,11 +12,11 @@ add_library(host_common STATIC
     settings_file.cpp
 )
 
-# The OS's half of host_fs and dynamic_library.
+# The OS's half of host_fs, host_name and dynamic_library.
 if(WIN32)
-    target_sources(host_common PRIVATE host_fs_windows.cpp dynamic_library_windows.cpp)
+    target_sources(host_common PRIVATE host_fs_windows.cpp host_name_windows.cpp dynamic_library_windows.cpp)
 else()
-    target_sources(host_common PRIVATE host_fs_posix.cpp dynamic_library_posix.cpp)
+    target_sources(host_common PRIVATE host_fs_posix.cpp host_name_posix.cpp dynamic_library_posix.cpp)
 endif()
 
 target_include_directories(host_common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -32,4 +32,11 @@ if(MULTITAP_BUILD_TESTS)
              COMMAND host_settings_file_test "${CMAKE_CURRENT_BINARY_DIR}/settings_file_test")
     set_tests_properties(host_settings_file PROPERTIES
                          FAIL_REGULAR_EXPRESSION "ERROR: AddressSanitizer|ERROR: LeakSanitizer|runtime error:")
+
+    add_executable(host_name_test tests/host_name_test.cpp)
+    target_link_libraries(host_name_test PRIVATE host_common)
+    multitap_set_project_flags(host_name_test)
+    add_test(NAME host_name COMMAND host_name_test)
+    set_tests_properties(host_name PROPERTIES
+                         FAIL_REGULAR_EXPRESSION "ERROR: AddressSanitizer|ERROR: LeakSanitizer|runtime error:|FAIL ")
 endif()
