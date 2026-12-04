@@ -1,6 +1,7 @@
 #pragma once
 
-// Logging for host code. Writes to stderr.
+// Logging for host code. Writes to stderr (to logcat on Android, where stderr
+// is thrown away).
 //
 // Hosts don't link SDL (they will also run as separate processes later),
 // so they can't use SDL_Log. This is the host-side equivalent.

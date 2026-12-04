@@ -21,6 +21,9 @@ endif()
 
 target_include_directories(host_common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(host_common PUBLIC ${CMAKE_DL_LIBS})
+if(ANDROID)
+    target_link_libraries(host_common PRIVATE log)   # host_log writes to logcat (stderr is lost there)
+endif()
 
 multitap_set_project_flags(host_common)
 

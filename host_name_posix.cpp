@@ -1,8 +1,12 @@
-// The POSIX side of host_name: gethostname. Android and the browser have no
-// host name worth showing ("localhost"). The Windows side is
+// The POSIX side of host_name: gethostname. Android has no host name worth
+// showing ("localhost"): its app passes the device's name (Settings > About)
+// in MULTITAP_DEVICE_NAME instead. The browser has none. The Windows side is
 // host_name_windows.cpp.
 
 #include "host_name.h"
+
+#include <cstdio>
+#include <cstdlib>
 
 #if !defined(__ANDROID__) && !defined(__EMSCRIPTEN__)
 #include <unistd.h>
@@ -15,12 +19,17 @@ bool platform_host_name(char* out, size_t capacity)
         return false;
     }
     out[0] = '\0';
-#if !defined(__ANDROID__) && !defined(__EMSCRIPTEN__)
+#if !defined(__EMSCRIPTEN__)
+#if defined(__ANDROID__)
+    const char* device_name = std::getenv("MULTITAP_DEVICE_NAME");
+    std::snprintf(out, capacity, "%s", device_name != nullptr ? device_name : "");
+#else
     if (gethostname(out, capacity) != 0)
     {
         out[0] = '\0';
     }
-    out[capacity - 1] = '\0';   // a cut name is not ended by gethostname
+#endif
+    out[capacity - 1] = '\0';   // a cut name is not ended by gethostname (nor by snprintf mid-character)
     // A cut name must not end in half a UTF-8 character: drop the lead byte
     // and its continuation bytes if the last character is incomplete.
     size_t length = 0;
