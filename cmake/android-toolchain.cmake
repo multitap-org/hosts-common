@@ -1,5 +1,5 @@
 # CMake toolchain for building multitap frontends (piccolo, piccoletto) for
-# Android (arm64-v8a, or armeabi-v7a: MULTITAP_ANDROID_ABI) with the distro's clang instead of the NDK's. Each
+# Android (arm64-v8a, armeabi-v7a or x86_64: MULTITAP_ANDROID_ABI) with the distro's clang instead of the NDK's. Each
 # frontend's android/build-apk.sh passes it as CMAKE_TOOLCHAIN_FILE.
 #
 # Why: Google only ships the NDK's compiler for x86_64 hosts, and the main
@@ -38,9 +38,10 @@ endif()
 
 # Try-compile projects run this file again in their own folder: hand the
 # variables down.
-# The ABI: arm64-v8a (default), or armeabi-v7a for 32-bit devices such as the
-# SHIELD Portable (Tegra 4, Android 5.1): that build has no Vulkan
-# (MULTITAP_GPU_VULKAN=OFF) and goes with MULTITAP_ANDROID_API 21.
+# The ABI: arm64-v8a (default), armeabi-v7a for 32-bit devices (TVs with a
+# 32-bit system; the SHIELD Portable, Tegra 4, Android 5.1, whose build has
+# no Vulkan, MULTITAP_GPU_VULKAN=OFF, and goes with MULTITAP_ANDROID_API 21),
+# or x86_64 (Chromebooks, emulators).
 if(NOT MULTITAP_ANDROID_ABI)
     set(MULTITAP_ANDROID_ABI arm64-v8a)
 endif()
@@ -74,8 +75,13 @@ elseif(MULTITAP_ANDROID_ABI STREQUAL "arm64-v8a")
     set(CMAKE_ANDROID_ARCH_ABI arm64-v8a)
     set(_target "aarch64-linux-android${MULTITAP_ANDROID_API}")
     set(_library_architecture "aarch64-linux-android")
+elseif(MULTITAP_ANDROID_ABI STREQUAL "x86_64")
+    set(CMAKE_SYSTEM_PROCESSOR x86_64)
+    set(CMAKE_ANDROID_ARCH_ABI x86_64)
+    set(_target "x86_64-linux-android${MULTITAP_ANDROID_API}")
+    set(_library_architecture "x86_64-linux-android")
 else()
-    message(FATAL_ERROR "MULTITAP_ANDROID_ABI must be arm64-v8a or armeabi-v7a, not ${MULTITAP_ANDROID_ABI}")
+    message(FATAL_ERROR "MULTITAP_ANDROID_ABI must be arm64-v8a, armeabi-v7a or x86_64, not ${MULTITAP_ANDROID_ABI}")
 endif()
 
 set(CMAKE_C_COMPILER   "${MULTITAP_LLVM_ROOT}/bin/clang")
