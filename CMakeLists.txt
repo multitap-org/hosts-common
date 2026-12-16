@@ -48,6 +48,13 @@ if(MULTITAP_BUILD_TESTS)
                      -DCMAKE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/cmake
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake_helpers_test.cmake")
 
+    add_executable(host_log_test tests/host_log_test.cpp)
+    target_link_libraries(host_log_test PRIVATE host_common)
+    multitap_set_project_flags(host_log_test)
+    add_test(NAME host_log COMMAND host_log_test "${CMAKE_CURRENT_BINARY_DIR}/host_log_test_scratch")
+    set_tests_properties(host_log PROPERTIES
+                         FAIL_REGULAR_EXPRESSION "ERROR: AddressSanitizer|ERROR: LeakSanitizer|runtime error:|FAIL ")
+
     add_executable(host_fs_test tests/host_fs_test.cpp)
     target_link_libraries(host_fs_test PRIVATE host_common)
     multitap_set_project_flags(host_fs_test)

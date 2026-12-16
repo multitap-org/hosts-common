@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <string>
 #include <vector>
 
@@ -128,6 +129,10 @@ HostFsFile* host_fs_open_read(const char* path, uint64_t offset);
 // For writing at the end: created if it isn't there, kept if it is (a resumed
 // copy goes on where it stopped). nullptr (logged) if it can't be opened.
 HostFsFile* host_fs_open_append(const char* path);
+
+// A plain FILE* for a UTF-8 path (`mode` as fopen's), or nullptr; logs
+// nothing (host_log's own file opens with it). The caller closes it.
+FILE* host_fs_open_stdio(const char* path, const char* mode);
 
 // Up to `size` bytes; fewer only at the end of the file. False (logged) on a
 // read error.

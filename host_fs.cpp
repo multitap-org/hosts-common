@@ -468,6 +468,12 @@ HostFsFile* host_fs_open_append(const char* path)
     return open_with_mode(path, "ab");
 }
 
+FILE* host_fs_open_stdio(const char* path, const char* mode)
+{
+    std::filesystem::path file_path = host_fs_utf8_path(path);
+    return host_fs_os_open(&file_path, mode);
+}
+
 bool host_fs_file_read(HostFsFile* file, uint8_t* data, size_t size, size_t* read)
 {
     *read = std::fread(data, 1, size, file->file);
