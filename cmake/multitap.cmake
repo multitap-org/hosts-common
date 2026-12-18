@@ -107,11 +107,14 @@ function(multitap_version out_var base source_dir)
                         OUTPUT_VARIABLE branch OUTPUT_STRIP_TRAILING_WHITESPACE
                         RESULT_VARIABLE result ERROR_QUIET)
         if(result EQUAL 0 AND branch)
+            # git says "heads/dev" when a tag has the branch's name too (the
+            # dev channel's rolling `dev` tag).
+            string(REGEX REPLACE "^heads/" "" branch "${branch}")
             if(branch STREQUAL "HEAD")
                 # Detached: CI checks out tags (and PRs) this way. A commit
-                # that is exactly a tag is a release build: no suffix, like
+                # that is exactly a v* tag is a release build: no suffix, like
                 # main. Otherwise the short commit.
-                execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${source_dir}" describe --tags --exact-match HEAD
+                execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${source_dir}" describe --tags --exact-match --match "v*" HEAD
                                 OUTPUT_VARIABLE tag RESULT_VARIABLE tag_result
                                 OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
                 if(tag_result EQUAL 0 AND tag)
