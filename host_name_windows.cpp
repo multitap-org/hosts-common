@@ -2,6 +2,7 @@
 // POSIX side is host_name_posix.cpp.
 
 #include "host_name.h"
+#include "host_utf8.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -27,16 +28,7 @@ bool platform_host_name(char* out, size_t capacity)
     {
         return false;
     }
-    // Cut at a character boundary: never in the middle of a multi-byte one.
-    size_t keep = static_cast<size_t>(length);
-    if (keep > capacity - 1)
-    {
-        keep = capacity - 1;
-        while (keep > 0 && (static_cast<unsigned char>(utf8[keep]) & 0xC0) == 0x80)
-        {
-            keep--;
-        }
-    }
+    size_t keep = host_utf8_cut(utf8, static_cast<size_t>(length), capacity - 1);
     for (size_t i = 0; i < keep; i++)
     {
         out[i] = utf8[i];
