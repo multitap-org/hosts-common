@@ -14,23 +14,13 @@
 #include <string>
 
 #include "host_fs.h"
+#include "test_check.h"
 
 #if defined(__linux__) && !defined(__SANITIZE_ADDRESS__)
 #define HOST_FS_TEST_SYNC 1
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
-
-static int g_failures = 0;
-
-static void check(bool condition, const char* what)
-{
-    if (!condition)
-    {
-        std::printf("FAIL %s\n", what);
-        g_failures++;
-    }
-}
 
 #ifdef HOST_FS_TEST_SYNC
 static std::string g_synced[8];
@@ -115,9 +105,5 @@ int main(int argc, char** argv)
           "the new contents are in place");
     delete[] data;
 
-    if (g_failures == 0)
-    {
-        std::printf("host_fs: ok\n");
-    }
-    return g_failures == 0 ? 0 : 1;
+    return test_result("host_fs");
 }

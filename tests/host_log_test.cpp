@@ -9,17 +9,7 @@
 
 #include "host_fs.h"
 #include "host_log.h"
-
-static int g_failures = 0;
-
-static void check(bool ok, const char* what)
-{
-    if (!ok)
-    {
-        std::printf("FAIL %s\n", what);
-        g_failures++;
-    }
-}
+#include "test_check.h"
 
 static void core_line(LogLevel level, const char* format, ...)
 {
@@ -99,9 +89,5 @@ int main(int argc, char** argv)
     check(has(text, "a frontend line\n"), "file: another logger's line, a newline added");
     check(!has(text, "after the close"), "file: nothing once closed");
 
-    if (g_failures == 0)
-    {
-        std::printf("host log: all checks passed\n");
-    }
-    return g_failures == 0 ? 0 : 1;
+    return test_result("host log");
 }

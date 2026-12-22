@@ -10,17 +10,7 @@
 
 #include "host_fs.h"
 #include "settings_file.h"
-
-static int g_failures = 0;
-
-static void check(bool condition, const char* what)
-{
-    if (!condition)
-    {
-        std::printf("FAIL %s\n", what);
-        g_failures++;
-    }
-}
+#include "test_check.h"
 
 // Checks one value: `expected` nullptr means "must not be set".
 static void check_value(const SettingsFile* file, const char* section, const char* key, const char* expected)
@@ -32,7 +22,7 @@ static void check_value(const SettingsFile* file, const char* section, const cha
         std::printf("FAIL [%s] %s: expected %s%s%s, got %s%s%s\n", section, key, expected != nullptr ? "\"" : "",
                     expected != nullptr ? expected : "(unset)", expected != nullptr ? "\"" : "",
                     value != nullptr ? "\"" : "", value != nullptr ? value : "(unset)", value != nullptr ? "\"" : "");
-        g_failures++;
+        g_test_failures++;
     }
 }
 
@@ -262,11 +252,5 @@ int main(int argc, char** argv)
     test_set_get_remove();
     test_save_and_load(argv[1]);
 
-    if (g_failures == 0)
-    {
-        std::printf("settings file: all checks passed\n");
-        return 0;
-    }
-    std::printf("settings file: %d check(s) failed\n", g_failures);
-    return 1;
+    return test_result("settings file");
 }

@@ -4,21 +4,10 @@
 // Usage: host_name_test
 // Exit code 0 = all checks passed. Each failure is printed.
 
-#include <cstdio>
 #include <cstring>
 
 #include "host_name.h"
-
-static int g_failures = 0;
-
-static void check(bool condition, const char* what)
-{
-    if (!condition)
-    {
-        std::printf("FAIL %s\n", what);
-        g_failures++;
-    }
-}
+#include "test_check.h"
 
 int main()
 {
@@ -46,9 +35,5 @@ int main()
         check(!platform_host_name(one, 1), "capacity 1 has no room for a name");
         check(one[0] == '\0', "capacity 1 is ended");
     }
-    if (g_failures == 0)
-    {
-        std::printf("host_name: ok\n");
-    }
-    return g_failures == 0 ? 0 : 1;
+    return test_result("host_name");
 }

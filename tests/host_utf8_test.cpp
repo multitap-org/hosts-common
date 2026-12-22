@@ -4,21 +4,10 @@
 // Usage: host_utf8_test
 // Exit code 0 = all checks passed. Each failure is printed.
 
-#include <cstdio>
 #include <cstring>
 
 #include "host_utf8.h"
-
-static int g_failures = 0;
-
-static void check(bool condition, const char* what)
-{
-    if (!condition)
-    {
-        std::printf("FAIL %s\n", what);
-        g_failures++;
-    }
-}
+#include "test_check.h"
 
 // The first code point of `text`, and how many bytes it took.
 static bool reads(const char* text, uint32_t code, size_t bytes)
@@ -51,9 +40,5 @@ int main()
     check(reads("\xC0\x80", 0xFFFD, 2), "next: an overlong 0 doesn't end the text");
     check(reads("\xED\xA0\x80", 0xFFFD, 3), "next: a surrogate");
     check(reads("\xF4\x90\x80\x80", 0xFFFD, 4), "next: past U+10FFFF");
-    if (g_failures == 0)
-    {
-        std::printf("host_utf8: ok\n");
-    }
-    return g_failures == 0 ? 0 : 1;
+    return test_result("host_utf8");
 }

@@ -28,9 +28,13 @@ endif()
 
 multitap_set_project_flags(host_common)
 
+# test_check.h, for every repo's tests.
+add_library(host_test INTERFACE)
+target_include_directories(host_test INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/testing)
+
 if(MULTITAP_BUILD_TESTS)
     add_executable(host_settings_file_test tests/settings_file_test.cpp)
-    target_link_libraries(host_settings_file_test PRIVATE host_common)
+    target_link_libraries(host_settings_file_test PRIVATE host_test host_common)
     multitap_set_project_flags(host_settings_file_test)
     add_test(NAME host_settings_file
              COMMAND host_settings_file_test "${CMAKE_CURRENT_BINARY_DIR}/settings_file_test")
@@ -38,14 +42,14 @@ if(MULTITAP_BUILD_TESTS)
                          FAIL_REGULAR_EXPRESSION "ERROR: AddressSanitizer|ERROR: LeakSanitizer|runtime error:")
 
     add_executable(host_name_test tests/host_name_test.cpp)
-    target_link_libraries(host_name_test PRIVATE host_common)
+    target_link_libraries(host_name_test PRIVATE host_test host_common)
     multitap_set_project_flags(host_name_test)
     add_test(NAME host_name COMMAND host_name_test)
     set_tests_properties(host_name PROPERTIES
                          FAIL_REGULAR_EXPRESSION "ERROR: AddressSanitizer|ERROR: LeakSanitizer|runtime error:|FAIL ")
 
     add_executable(host_utf8_test tests/host_utf8_test.cpp)
-    target_link_libraries(host_utf8_test PRIVATE host_common)
+    target_link_libraries(host_utf8_test PRIVATE host_test host_common)
     multitap_set_project_flags(host_utf8_test)
     add_test(NAME host_utf8 COMMAND host_utf8_test)
     set_tests_properties(host_utf8 PROPERTIES
@@ -57,14 +61,14 @@ if(MULTITAP_BUILD_TESTS)
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/cmake_helpers_test.cmake")
 
     add_executable(host_log_test tests/host_log_test.cpp)
-    target_link_libraries(host_log_test PRIVATE host_common)
+    target_link_libraries(host_log_test PRIVATE host_test host_common)
     multitap_set_project_flags(host_log_test)
     add_test(NAME host_log COMMAND host_log_test "${CMAKE_CURRENT_BINARY_DIR}/host_log_test_scratch")
     set_tests_properties(host_log PROPERTIES
                          FAIL_REGULAR_EXPRESSION "ERROR: AddressSanitizer|ERROR: LeakSanitizer|runtime error:|FAIL ")
 
     add_executable(host_fs_test tests/host_fs_test.cpp)
-    target_link_libraries(host_fs_test PRIVATE host_common)
+    target_link_libraries(host_fs_test PRIVATE host_test host_common)
     multitap_set_project_flags(host_fs_test)
     add_test(NAME host_fs COMMAND host_fs_test "${CMAKE_CURRENT_BINARY_DIR}/host_fs_test_scratch")
     set_tests_properties(host_fs PROPERTIES
