@@ -61,6 +61,10 @@ bool host_fs_write_private_file(const char* path, const void* data, size_t size)
 // Creates missing parent directories.
 bool host_fs_copy(const char* from, const char* to);
 
+// The part of `path` after its last '/' or '\\' (either, on every system: a
+// path may come from Windows): a pointer into it, the whole of it without one.
+const char* host_fs_file_name(const char* path);
+
 // "dir/name.ext" -> "name" (no directory, no last extension). Returns false
 // if it doesn't fit in `out`.
 bool host_fs_stem(const char* path, char* out, size_t out_size);

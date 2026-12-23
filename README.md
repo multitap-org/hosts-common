@@ -4,6 +4,7 @@ What every library and frontend uses. No SDL, no GUI.
 
 - `host_fs`: files and folders
 - `host_log`: logging
+- `host_hash.h`: a 64-bit hash (FNV-1a) for summaries and cache keys
 - `host_name`: the machine's own name
 - `host_utf8`: UTF-8
 - `settings_file`: the settings file format

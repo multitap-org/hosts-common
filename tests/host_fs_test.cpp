@@ -52,6 +52,10 @@ int main(int argc, char** argv)
     std::string scratch = argc > 1 ? argv[1] : "host_fs_test";
     check(host_fs_make_directories(scratch.c_str()), "scratch folder");
 
+    check(std::string(host_fs_file_name("/a/b.sfc")) == "b.sfc" && std::string(host_fs_file_name("C:\\a\\b.dll")) == "b.dll" &&
+              std::string(host_fs_file_name("b.sfc")) == "b.sfc" && host_fs_file_name("/a/")[0] == '\0',
+          "host_fs_file_name: after the last separator, either kind");
+
     // host_fs_access
     std::string file = scratch + "/there.bin";
     check(host_fs_write_file(file.c_str(), "abc", 3), "write");

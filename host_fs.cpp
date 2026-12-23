@@ -268,6 +268,19 @@ bool host_fs_copy(const char* from, const char* to)
     return true;
 }
 
+const char* host_fs_file_name(const char* path)
+{
+    const char* name = path;
+    for (const char* cursor = path; *cursor != '\0'; cursor++)
+    {
+        if (*cursor == '/' || *cursor == '\\')
+        {
+            name = cursor + 1;
+        }
+    }
+    return name;
+}
+
 bool host_fs_stem(const char* path, char* out, size_t out_size)
 {
     const char* name = path;
