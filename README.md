@@ -7,6 +7,7 @@ What every library and frontend uses. No SDL, no GUI.
 - `host_hash.h`: a 64-bit hash (FNV-1a) for summaries and cache keys
 - `host_name`: the machine's own name
 - `host_utf8`: UTF-8
+- `host_hex`: bytes as hex text and back
 - `settings_file`: the settings file format
 - `dynamic_library`: shared-library loading
 - `testing/test_check.h`: the tests' shared check

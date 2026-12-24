@@ -1,5 +1,5 @@
 # hosts-common: files (host_fs), logging (host_log), the settings file format
-# (settings_file), the machine's name (host_name), UTF-8 (host_utf8), shared-library loading (dynamic_library), and the project's
+# (settings_file), the machine's name (host_name), UTF-8 (host_utf8), hex (host_hex), shared-library loading (dynamic_library), and the project's
 # CMake helpers (cmake/multitap.cmake, cmake/copy_presets.cmake). Used by every library and frontend.
 # No SDL, no GUI. A library: it doesn't build alone; a frontend adds it first.
 
@@ -10,6 +10,7 @@ add_library(host_common STATIC
     dynamic_library.cpp
     host_fs.cpp
     host_utf8.cpp
+    host_hex.cpp
     settings_file.cpp
 )
 
@@ -53,6 +54,13 @@ if(MULTITAP_BUILD_TESTS)
     multitap_set_project_flags(host_utf8_test)
     add_test(NAME host_utf8 COMMAND host_utf8_test)
     set_tests_properties(host_utf8 PROPERTIES
+                         FAIL_REGULAR_EXPRESSION "ERROR: AddressSanitizer|ERROR: LeakSanitizer|runtime error:|FAIL ")
+
+    add_executable(host_hex_test tests/host_hex_test.cpp)
+    target_link_libraries(host_hex_test PRIVATE host_test host_common)
+    multitap_set_project_flags(host_hex_test)
+    add_test(NAME host_hex COMMAND host_hex_test)
+    set_tests_properties(host_hex PROPERTIES
                          FAIL_REGULAR_EXPRESSION "ERROR: AddressSanitizer|ERROR: LeakSanitizer|runtime error:|FAIL ")
 
     add_test(NAME host_cmake_helpers
