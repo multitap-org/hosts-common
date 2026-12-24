@@ -81,6 +81,11 @@ const char* settings_file_get(const SettingsFile* file, const char* section, con
 //   value:   no line break; no leading/trailing whitespace (may be empty).
 bool settings_file_set(SettingsFile* file, const char* section, const char* key, const char* value);
 
+// `text` as a name or value the file can hold: line breaks and tabs become
+// spaces, and the blanks around it go (settings_file_set refuses them).
+// nullptr gives "".
+std::string settings_file_flat_text(const char* text);
+
 // Removes one key. Returns true if it was there.
 bool settings_file_remove(SettingsFile* file, const char* section, const char* key);
 

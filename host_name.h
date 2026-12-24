@@ -12,4 +12,4 @@
 // splitting a UTF-8 character. False, and `out` empty, when there is none to
 // show: the browser has no host name worth showing, an Android app may not
 // pass one, and the call can fail.
-bool platform_host_name(char* out, size_t capacity);
+bool host_name_get(char* out, size_t capacity);

@@ -206,6 +206,22 @@ static void test_set_get_remove()
     check_value(&copy, "", "video_filter", "bilinear");
 }
 
+// Any text made one the file can hold: set takes it, and it reads back the same.
+static void test_flat_text()
+{
+    check(settings_file_flat_text(nullptr).empty(), "flat text: nullptr is empty");
+    check(settings_file_flat_text(" \t\r\n ").empty(), "flat text: only blanks is empty");
+    check(settings_file_flat_text("as it is") == "as it is", "flat text: a plain text stays");
+    std::string flat = settings_file_flat_text(" Pok\xC3\xA9mon\n[a]\tb = c \n");
+    check(flat == "Pok\xC3\xA9mon [a] b = c", "flat text: breaks and tabs are spaces, the outer ones gone");
+    SettingsFile file = {};
+    check(settings_file_set(&file, "", "key", flat.c_str()), "flat text: set takes it");
+    std::string text;
+    settings_file_to_text(&file, nullptr, &text);
+    parse_string(&file, text.c_str());
+    check_value(&file, "", "key", flat.c_str());
+}
+
 static void test_save_and_load(const char* directory)
 {
     char path[1024];
@@ -250,6 +266,7 @@ int main(int argc, char** argv)
     test_utf8();
     test_round_trip();
     test_set_get_remove();
+    test_flat_text();
     test_save_and_load(argv[1]);
 
     return test_result("settings file");

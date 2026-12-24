@@ -4,6 +4,7 @@
 
 #include "dynamic_library.h"
 
+#include <atomic>
 #include <cstring>
 
 #include "dynamic_library_os.h"
@@ -15,10 +16,16 @@
 
 struct LinkedEntry
 {
-    LinkedLibrary library    = {};
-    int32_t       open_count = 0;   // opens not closed yet (dynamic_library_is_loaded)
+    LinkedLibrary        library = {};
+    std::atomic<int32_t> open_count{0};   // opens not closed yet (dynamic_library_is_loaded)
 };
 
+// Global because a linked library is part of the program itself, like the
+// OS loader's own list of open libraries: there is one, and callers only give
+// a path. The list is set once at the start, before anything opens a library
+// (dynamic_library_set_linked), and only read after that. The counts change
+// with every open and close, and a program may load cores on several threads,
+// so they are atomics.
 static LinkedEntry g_linked[DYNAMIC_LIBRARY_LINKED_MAX] = {};
 static int32_t     g_linked_count                       = 0;
 
@@ -32,8 +39,8 @@ void dynamic_library_set_linked(const LinkedLibrary* libraries, int32_t count)
             host_log(LogLevel::error, "Too many linked libraries: %s ignored", libraries[i].file_name);
             continue;
         }
-        g_linked[g_linked_count] = LinkedEntry{};
         g_linked[g_linked_count].library = libraries[i];
+        g_linked[g_linked_count].open_count = 0;
         g_linked_count++;
     }
 }

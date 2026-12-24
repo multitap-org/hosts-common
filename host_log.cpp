@@ -1,3 +1,6 @@
+// The log lines of host code: the two floors (the program's and the cores'), the
+// log file, and writing one line to stderr (logcat on Android) and to that file.
+
 #include "host_log.h"
 
 #include <atomic>
@@ -104,18 +107,18 @@ static const char* level_name(LogLevel level)
     return "?";
 }
 
-// A line that passed its floor: to stderr (logcat), and the log file.
+// A line that passed its floor: to stderr (logcat), and the log file. `prefix`
+// goes before the text ("" for none).
 static void write_line(LogLevel level, const char* prefix, const char* format, va_list args)
 {
     // Format into one buffer first so the line is written with a single call
     // and doesn't get interleaved with output from other threads.
     char message[2048] = {};
     vsnprintf(message, sizeof(message), format, args);
-    const char* shown_prefix = prefix != nullptr ? prefix : "";
 
     char level_tag[16] = {};
     std::snprintf(level_tag, sizeof(level_tag), "[%s] ", level_name(level));
-    file_line(level_tag, shown_prefix, message);
+    file_line(level_tag, prefix, message);
 
 #ifdef __ANDROID__
     // Android throws stderr away: the line goes to logcat instead, under the
@@ -130,21 +133,12 @@ static void write_line(LogLevel level, const char* prefix, const char* format, v
         case LogLevel::warning: priority = ANDROID_LOG_WARN; break;
         case LogLevel::error:   priority = ANDROID_LOG_ERROR; break;
     }
-    __android_log_print(priority, "SDL/APP", "%s%s", shown_prefix, message);
+    __android_log_print(priority, "SDL/APP", "%s%s", prefix, message);
 #else
     size_t length = std::strlen(message);
     bool has_newline = length > 0 && message[length - 1] == '\n';
-    std::fprintf(stderr, "%s%s%s%s", level_tag, shown_prefix, message, has_newline ? "" : "\n");
+    std::fprintf(stderr, "%s%s%s%s", level_tag, prefix, message, has_newline ? "" : "\n");
 #endif
-}
-
-void host_log_va(LogLevel level, const char* prefix, const char* format, va_list args)
-{
-    if (!host_log_passes(level))
-    {
-        return;
-    }
-    write_line(level, prefix, format, args);
 }
 
 void host_log_core_va(LogLevel level, const char* format, va_list args)
@@ -158,8 +152,12 @@ void host_log_core_va(LogLevel level, const char* format, va_list args)
 
 void host_log(LogLevel level, const char* format, ...)
 {
+    if (!host_log_passes(level))
+    {
+        return;
+    }
     va_list args;
     va_start(args, format);
-    host_log_va(level, nullptr, format, args);
+    write_line(level, "", format, args);
     va_end(args);
 }

@@ -40,10 +40,10 @@ extern "C" int fsync(int descriptor)
     return 0;
 }
 
-static bool ends_with(const std::string& text, const char* suffix)
+static bool ends_with(const std::string* text, const char* suffix)
 {
     size_t length = std::strlen(suffix);
-    return text.size() >= length && text.compare(text.size() - length, length, suffix) == 0;
+    return text->size() >= length && text->compare(text->size() - length, length, suffix) == 0;
 }
 #endif
 
@@ -97,8 +97,8 @@ int main(int argc, char** argv)
     check(g_synced_count == 2, "two flushes: the file and the folder");
     if (g_synced_count == 2)
     {
-        check(ends_with(g_synced[0], "/there.bin.tmp"), "the temporary file is flushed first, before the rename");
-        check(ends_with(g_synced[1], "host_fs_test") || g_synced[1] == scratch ||
+        check(ends_with(&g_synced[0], "/there.bin.tmp"), "the temporary file is flushed first, before the rename");
+        check(ends_with(&g_synced[1], "host_fs_test") || g_synced[1] == scratch ||
                   g_synced[1].find(scratch) != std::string::npos,
               "the folder is flushed after it");
     }

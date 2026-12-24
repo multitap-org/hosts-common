@@ -19,10 +19,10 @@ static void core_line(LogLevel level, const char* format, ...)
     va_end(args);
 }
 
-static std::string read_all(const std::string& path)
+static std::string read_all(const char* path)
 {
     std::string text;
-    FILE* file = std::fopen(path.c_str(), "r");
+    FILE* file = std::fopen(path, "r");
     if (file == nullptr)
     {
         return text;
@@ -37,9 +37,9 @@ static std::string read_all(const std::string& path)
     return text;
 }
 
-static bool has(const std::string& text, const char* part)
+static bool has(const std::string* text, const char* part)
 {
-    return text.find(part) != std::string::npos;
+    return text->find(part) != std::string::npos;
 }
 
 int main(int argc, char** argv)
@@ -80,14 +80,14 @@ int main(int argc, char** argv)
     host_log_file_write("a frontend line");
     host_log_file_close();
     host_log(LogLevel::info, "after the close");
-    std::string text = read_all(path);
-    check(!has(text, "an old run"), "file: emptied when opened");
-    check(has(text, "[info] program line 1\n"), "file: the program's line");
-    check(!has(text, "hidden program line"), "file: below the floor, not in it");
-    check(has(text, "[warn] [core] core warning 2\n"), "file: a core's line, [core]");
-    check(!has(text, "every frame"), "file: a core's line below its floor, not in it");
-    check(has(text, "a frontend line\n"), "file: another logger's line, a newline added");
-    check(!has(text, "after the close"), "file: nothing once closed");
+    std::string text = read_all(path.c_str());
+    check(!has(&text, "an old run"), "file: emptied when opened");
+    check(has(&text, "[info] program line 1\n"), "file: the program's line");
+    check(!has(&text, "hidden program line"), "file: below the floor, not in it");
+    check(has(&text, "[warn] [core] core warning 2\n"), "file: a core's line, [core]");
+    check(!has(&text, "every frame"), "file: a core's line below its floor, not in it");
+    check(has(&text, "a frontend line\n"), "file: another logger's line, a newline added");
+    check(!has(&text, "after the close"), "file: nothing once closed");
 
     return test_result("host log");
 }

@@ -3,7 +3,7 @@
 // Logging for host code. Writes to stderr (to logcat on Android, where stderr
 // is thrown away), and to a log file while one is open (host_log_file_open).
 //
-// Two floors: the program's own lines (host_log, host_log_va) and the lines
+// Two floors: the program's own lines (host_log) and the lines
 // a core logs through its log interface (host_log_core_va, "[core]"), each
 // set on its own (piccolo: SETTINGS > GENERAL > LOGGING). Both may be changed
 // while other threads log.
@@ -65,7 +65,3 @@ void host_log_file_write(const char* line);
 
 // printf-style. A newline is added if `format` doesn't end with one.
 void host_log(LogLevel level, const char* format, ...) HOST_PRINTF_FORMAT(2, 3);
-
-// Same as host_log(), for callers that already have a va_list
-// (e.g. the libretro log callback). `prefix` may be nullptr.
-void host_log_va(LogLevel level, const char* prefix, const char* format, va_list args);

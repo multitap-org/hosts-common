@@ -1,3 +1,6 @@
+// The settings file's format (settings_file.h has its rules): reading the text into
+// sections and entries, writing it back, and get / set / remove on what was read.
+
 #include "settings_file.h"
 
 #include <cstring>
@@ -331,6 +334,19 @@ bool settings_file_set(SettingsFile* file, const char* section, const char* key,
 
     put_entry(get_or_add_section(file, section), key, value);
     return true;
+}
+
+std::string settings_file_flat_text(const char* text)
+{
+    std::string result = text != nullptr ? text : "";
+    for (size_t i = 0; i < result.size(); i++)
+    {
+        if (is_line_break(result[i]) || is_blank(result[i]))
+        {
+            result[i] = ' ';
+        }
+    }
+    return std::string(trim(result));
 }
 
 bool settings_file_remove(SettingsFile* file, const char* section, const char* key)

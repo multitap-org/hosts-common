@@ -7,7 +7,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
-bool platform_host_name(char* out, size_t capacity)
+bool host_name_get(char* out, size_t capacity)
 {
     if (capacity == 0)
     {

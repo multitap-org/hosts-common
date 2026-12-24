@@ -13,7 +13,7 @@
 #include <unistd.h>
 #endif
 
-bool platform_host_name(char* out, size_t capacity)
+bool host_name_get(char* out, size_t capacity)
 {
     if (capacity == 0)
     {
